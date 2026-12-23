@@ -23,6 +23,10 @@ export const SAMPLES: Record<string, Analysis> = {
       "Clean PET is sturdy and easy to cut, so it is worth more reused at home than recycled.",
     disposalTip:
       "If you don't reuse it: rinse it, keep the cap on, and put it in curbside recycling.",
+    ideaSearchQueries: {
+      articles: "plastic bottle pencil holder planter upcycle DIY instructions",
+      videos: "plastic bottle self watering planter upcycle tutorial",
+    },
     impact: { gramsDiverted: 25, co2eGrams: 80 },
   },
   jar: {
@@ -36,6 +40,10 @@ export const SAMPLES: Record<string, Analysis> = {
       "Glass jars are airtight and durable, which makes them better as storage than as cullet.",
     disposalTip:
       "If you don't reuse it: remove the lid, rinse, and put it in glass recycling.",
+    ideaSearchQueries: {
+      articles: "glass jar storage planter reuse DIY project ideas",
+      videos: "glass jar upcycle planter lantern DIY tutorial",
+    },
     impact: { gramsDiverted: 180, co2eGrams: 120 },
   },
   pizza: {
@@ -49,6 +57,7 @@ export const SAMPLES: Record<string, Analysis> = {
       "Grease soaks into the fibers and contaminates the paper recycling stream.",
     disposalTip:
       "Tear off the clean lid and recycle it. Compost the greasy base if your area accepts it, otherwise bin it.",
+    ideaSearchQueries: { articles: "", videos: "" },
     impact: { gramsDiverted: 60, co2eGrams: 40 },
   },
   battery: {
@@ -62,6 +71,7 @@ export const SAMPLES: Record<string, Analysis> = {
       "Batteries can start fires in bins and trucks, and their metals can be recovered.",
     disposalTip:
       "Never put them in the bin. Tape the terminals and take them to a battery drop-off point.",
+    ideaSearchQueries: { articles: "", videos: "" },
     impact: { gramsDiverted: 23, co2eGrams: 90 },
   },
 };

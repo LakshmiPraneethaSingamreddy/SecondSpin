@@ -10,6 +10,7 @@ export type Analysis = {
   bestFate: Fate;
   fateReason: string;
   disposalTip: string;
+  ideaSearchQueries: { articles: string; videos: string };
   impact: { gramsDiverted: number; co2eGrams: number }; // estimates
 };
 
@@ -29,8 +30,8 @@ export type Idea = {
 
 export type Constraints = {
   tools: string[];
-  maxMinutes: number;
-  skill: 1 | 2 | 3;
+  maxMinutes: number | null;
+  skill: 1 | 2 | 3 | null;
   withKids: boolean;
 };
 
@@ -39,8 +40,8 @@ export type Tally = { items: number; grams: number; co2e: number };
 export const ALL_TOOLS = ["scissors", "glue", "tape", "paint", "knife", "drill"];
 
 export const DEFAULT_CONSTRAINTS: Constraints = {
-  tools: ["scissors", "glue", "tape"],
-  maxMinutes: 60,
-  skill: 2,
+  tools: [],
+  maxMinutes: null,
+  skill: null,
   withKids: false,
 };

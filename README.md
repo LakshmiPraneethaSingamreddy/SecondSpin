@@ -17,14 +17,18 @@ npm run dev
 
 Open it on your phone via your LAN IP to test the camera flow.
 
-## Status: Day 1 (frontend, mocked)
+## Status: Day 2 (API integration)
 
-Everything runs on mock data in `lib/mock.ts`. The two functions in
-`lib/api.ts` (`analyzeImage`, `fetchIdeas`) are the only swap point for the
-backend. Source links in the mock data are placeholders (`example.com`).
+The sample buttons still use mock data in `lib/mock.ts`. Uploaded photos use
+the OpenAI vision API, and idea searches use Tavily Search and the YouTube Data
+API. Configure the server-side keys in `.env.local` using `.env.example` as a
+template. Never use `NEXT_PUBLIC_` prefixes for these keys.
 
-Try the sample buttons: the bottle and jar show DIY tiles; the pizza box and
-batteries show the "DIY isn't the best move" path.
+The API limits uploads to JPEG, PNG, or WebP images no larger than 5 MB.
+Idea results are fetched once per analyzed item and filtered locally as the
+user changes constraints. Image analysis also generates separate article and
+video search queries. Safe reuse ideas can be shown as optional even when the
+recommended fate is recycle; they do not replace the recommended next step.
 
 ## Structure
 
@@ -32,6 +36,8 @@ batteries show the "DIY isn't the best move" path.
 app/            page, layout, global css
 components/     Uploader, ResultCard, IdeaGrid/Tile/Modal, ConstraintsDrawer, ...
 lib/types.ts    the data contract (Analysis, Idea, Constraints)
+lib/schemas.ts  runtime validation for API payloads and responses
+app/api/        OpenAI analysis and Tavily/YouTube idea routes
 lib/mock.ts     mock items and ideas
 lib/api.ts      swap point for the real backend
 lib/image.ts    client-side downscale to ~1024px
@@ -39,6 +45,8 @@ lib/image.ts    client-side downscale to ~1024px
 
 ## Roadmap
 
-- Day 2: `/api/analyze` (vision LLM + Zod) and `/api/ideas` (search + YouTube + og:image + LLM ranking)
-- Day 3: constraint-aware ranking, safety badges from real data, error states
+- Day 3: validate provider credentials and real-photo results; improve idea safety data
 - Day 4: polish, demo video, submit
+
+The in-memory API rate limit is suitable for local testing only. Use a shared
+rate-limit store before deploying multiple server instances.

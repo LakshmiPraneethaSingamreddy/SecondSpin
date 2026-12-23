@@ -44,12 +44,14 @@ export function ResultCard({
 
         <p className="text-sm">{analysis.fateReason}</p>
 
-        {analysis.bestFate === "reuse" && (
-          <p className="rounded-xl bg-stone-50 p-3 text-xs text-stone-600">
-            <span className="font-medium text-stone-800">Not reusing it? </span>
-            {analysis.disposalTip}
-          </p>
-        )}
+        <p className="rounded-xl bg-stone-50 p-3 text-xs text-stone-600">
+          <span className="font-medium text-stone-800">
+            {analysis.bestFate === "reuse"
+              ? "Not reusing it? "
+              : "If no safe reuse is practical: "}
+          </span>
+          {analysis.disposalTip}
+        </p>
 
         <p className="text-xs text-stone-500">
           ≈ {analysis.impact.gramsDiverted} g waste diverted ·{" "}

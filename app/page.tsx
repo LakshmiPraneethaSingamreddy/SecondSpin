@@ -1,13 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Header } from "@/components/Header";
 import { Uploader } from "@/components/Uploader";
 import { ResultCard } from "@/components/ResultCard";
 import { IdeaGrid } from "@/components/IdeaGrid";
 import { IdeaModal } from "@/components/IdeaModal";
 import { ConstraintsDrawer } from "@/components/ConstraintsDrawer";
-import { analyzeImage, fetchIdeas } from "@/lib/api";
+import { analyzeImage, fetchIdeas, filterIdeas } from "@/lib/api";
 import { downscaleImage } from "@/lib/image";
 import { useLocalStorage } from "@/lib/useLocalStorage";
 import {
@@ -29,8 +29,12 @@ export default function Home() {
   const [drawer, setDrawer] = useState(false);
 
   const [constraints, setConstraints] = useLocalStorage<Constraints>(
-    "ss:constraints",
+    "ss:constraints-v3",
     DEFAULT_CONSTRAINTS
+  );
+  const visibleIdeas = useMemo(
+    () => filterIdeas(ideas, constraints),
+    [ideas, constraints]
   );
   const [tally, setTally] = useLocalStorage<Tally>("ss:tally", {
     items: 0,
@@ -38,19 +42,23 @@ export default function Home() {
     co2e: 0,
   });
 
-  // Re-fetch ideas whenever the analysis or the user's constraints change.
+  // Fetch once per analysis; constraint changes filter the result locally.
   useEffect(() => {
     if (!analysis) return;
     let cancelled = false;
     setLoadingIdeas(true);
-    fetchIdeas(analysis, constraints)
+    fetchIdeas(analysis)
       .then((list) => {
         if (!cancelled) setIdeas(list);
       })
-      .catch(() => {
+      .catch((cause: unknown) => {
         if (!cancelled) {
           setIdeas([]);
-          setError("Couldn't load ideas. Please try again.");
+          setError(
+            cause instanceof Error
+              ? cause.message
+              : "Couldn't load ideas. Please try again."
+          );
         }
       })
       .finally(() => {
@@ -59,7 +67,7 @@ export default function Home() {
     return () => {
       cancelled = true;
     };
-  }, [analysis, constraints]);
+  }, [analysis]);
 
   async function run(input: { file?: File; sampleId?: string }) {
     setError(null);
@@ -75,8 +83,12 @@ export default function Home() {
         setPhotoUrl(null);
       }
       setAnalysis(await analyzeImage({ blob, sampleId: input.sampleId }));
-    } catch {
-      setError("Couldn't analyze that photo. Please try another one.");
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "Couldn't analyze that photo. Please try another one."
+      );
     } finally {
       setAnalyzing(false);
     }
@@ -151,7 +163,7 @@ export default function Home() {
                 <h2 className="text-lg font-bold">
                   {analysis.bestFate === "reuse"
                     ? "Give it a second spin"
-                    : "What to do instead"}
+                    : "Optional reuse ideas"}
                 </h2>
                 <button
                   onClick={() => setDrawer(true)}
@@ -160,9 +172,16 @@ export default function Home() {
                   Adjust filters
                 </button>
               </div>
+              {analysis.bestFate !== "reuse" && visibleIdeas.length > 0 && (
+                <p className="text-sm text-stone-600">
+                  These projects are optional; they don&apos;t change the
+                  recommended next step above.
+                </p>
+              )}
               <IdeaGrid
                 analysis={analysis}
-                ideas={ideas}
+                ideas={visibleIdeas}
+                hasIdeasBeforeFilters={ideas.length > 0}
                 loading={loadingIdeas}
                 onSelect={setSelected}
                 onOpenFilters={() => setDrawer(true)}

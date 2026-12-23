@@ -67,6 +67,9 @@ export function ConstraintsDrawer({
 
         <section>
           <h3 className="mb-2 text-sm font-semibold text-stone-700">Tools</h3>
+          <p className="mb-2 text-xs text-stone-500">
+            Select any tools to show ideas that use at least one. Select none to show all ideas.
+          </p>
           <div className="flex flex-wrap gap-2">
             {ALL_TOOLS.map((t) => (
               <button
@@ -85,6 +88,13 @@ export function ConstraintsDrawer({
             Time available
           </h3>
           <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => onChange({ ...value, maxMinutes: null })}
+              aria-label="Any amount of time"
+              className={chip(value.maxMinutes === null)}
+            >
+              Any
+            </button>
             {TIMES.map((m) => (
               <button
                 key={m}
@@ -102,6 +112,13 @@ export function ConstraintsDrawer({
             Skill level
           </h3>
           <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => onChange({ ...value, skill: null })}
+              aria-label="Any skill level"
+              className={chip(value.skill === null)}
+            >
+              Any
+            </button>
             {SKILLS.map((s) => (
               <button
                 key={s.v}
